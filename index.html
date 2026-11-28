@@ -128,6 +128,15 @@ body[data-s="title"] #title{display:flex}
 @keyframes fl{50%{transform:translateY(-22px) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 @media (max-height:480px){.panel{max-height:calc(100dvh - 40px)}.pbody{padding-top:30px}.ribbon{font-size:20px}}
+#hearts{display:flex;align-items:stretch;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:#151515;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hs{position:relative;display:flex;gap:3px;padding:5px 10px}
+.hs::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.05));pointer-events:none}
+.hs.rd{background:linear-gradient(#ff7a8a,#e0203a)}.hs.bl{background:linear-gradient(#7ad0ff,#2064e8)}
+.ht{position:relative;z-index:1;width:28px;height:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+.ht.brk{animation:brk .6s ease-out}.ht.rec{animation:rec .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes brk{0%{transform:scale(1.7) rotate(-14deg)}30%{transform:scale(1.2) rotate(12deg)}60%{transform:translateX(-3px)}100%{transform:none}}
+@keyframes rec{0%{transform:scale(.3)}100%{transform:none}}
+.vs{position:relative;z-index:2;display:grid;place-items:center;width:34px;font-weight:400;font-size:14px;--sw:3px;background:#151515}
 </style>
 </head>
 <body data-s="title">
@@ -143,8 +152,8 @@ body[data-s="title"] #title{display:flex}
 <div id="hud">
   <div id="top">
     <div id="mid"><div id="tm"><i></i></div><div id="lvl"><span id="lv" class="stk"></span><div id="bar"><i id="fill"></i><span id="xpt" class="stk"></span></div></div></div>
-    <div id="lapbox"><div class="n"><span id="pLap" class="stk">0</span><span class="u stk">回</span></div><span class="chip stk" id="pStage"></span></div>
-    <div id="side"><span class="chip stk" id="pLife"></span><span class="chip stk" id="pEn"></span><button class="rb red sm" id="bQuit" style="pointer-events:auto"><b class="stk">終了</b></button></div>
+    <div id="lapbox"><div class="n"><span id="pLap" class="stk">0</span><span class="u stk">回</span></div></div>
+    <div id="side"><div id="hearts"></div><button class="rb red sm" id="bQuit" style="pointer-events:auto"><b class="stk">終了</b></button></div>
   </div>
   <div id="bot">
     <div id="st"><small class="stk">スタミナ</small><div class="pb"><i></i></div></div>
@@ -172,7 +181,7 @@ const save=()=>{try{localStorage.setItem('rsr2',JSON.stringify(SV))}catch(e){}};
 const CH=[
 {id:'takumi',n:'タクミ',e:'タ',ty:'boy',spd:1,sta:1,up:1,sk:'#f5c9a0',hair:'#3a2a20',shirt:'#3a86ff',d:'クセのない万能タイプ。'},
 {id:'misaki',n:'ミサキ',e:'ミ',ty:'girl',spd:.94,sta:1.25,up:1.2,sk:'#ffd7bd',hair:'#7a3b2e',shirt:'#ff7bd0',d:'スタミナ豊富でUP獲得が多い。足は遅め。'},
-{id:'gori',n:'ゴリ田 剛',e:'ゴ',ty:'gori',spd:.88,sta:1.7,up:1,sk:'#8a6a4a',hair:'#3b2a1e',shirt:'#c9a15a',d:'超スタミナ。最初のミス1回を無効にする。'},
+{id:'gori',n:'ゴリ田 剛',e:'ゴ',ty:'gori',spd:.88,sta:1.7,up:1,sk:'#8a6a4a',hair:'#3b2a1e',shirt:'#c9a15a',d:'超スタミナで、ダッシュの消費が少ない。'},
 {id:'hayate',n:'ハヤテ',e:'ハ',ty:'ninja',spd:1.2,sta:.7,up:1.05,sk:'#f1c9a5',hair:'#23305a',shirt:'#2a3a6a',d:'足が速く、ターン直後は加速。スタミナ少なめ。'},
 {id:'robo',n:'RUN-X',e:'X',ty:'robo',spd:1.06,sta:1.15,up:1,sk:'#c8d2dc',hair:'#6a7a8a',shirt:'#9aa8b8',d:'ダッシュ中もスタミナが回復する人外ロボ。'},
 {id:'dragon',n:'ドラゴン竜',e:'竜',ty:'dragon',spd:1.18,sta:1.4,up:1.2,sk:'#5ccf6a',hair:'#d94a3a',shirt:'#2a9a4a',d:'全能力が高い人外ボス。10周ごとにスタミナ全回復。'}];
@@ -189,8 +198,8 @@ const UP=[
 {n:'ターン回復',e:7,d:'ターン時スタミナ+14',f:r=>r.turnRec+=14},
 {n:'余裕のタイミング',e:8,d:'判定が0.25秒ゆるくなる',f:r=>r.grace+=.25},
 {n:'連続ボーナス',e:9,d:'連続成功ごとにUP+6%',f:r=>r.sb+=.06},
-{n:'ねばり腰',e:10,d:'連続ミスの許容 +1回(最大3回)',f:r=>r.maxMiss=Math.min(3,r.maxMiss+1),rare:1},
-{n:'ミス無効の護符',e:11,d:'次のミスを1回無効化',f:r=>r.shield++,rare:1}];
+{n:'ゴールドシューズ',e:0,d:'走る速度 +16%',f:r=>r.v*=1.16,rare:1},
+{n:'鉄の心肺',e:10,d:'最大スタミナ +60 ＆ 全回復',f:r=>{r.max+=60;r.sta=r.max},rare:1}];
 /* ---------- audio ---------- */
 let AC=null;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
@@ -205,21 +214,28 @@ cd(g){if(!AC)return;tone(g?880:440,AC.currentTime,g?.5:.18,'sine',.2)}};
 /* ---------- game state ---------- */
 let G=null,held=false,mode='endless',selStep=0,pick=null,foe=null;
 const STG=n=>Math.floor((n-1)/4)+1,KMH=n=>8.5+.5*(STG(n)-1),TL=n=>Math.max(2.9,20/(KMH(n)/3.6));
-function mk(c,ai){return{c,z:0,dir:1,v:2.9*c.spd,dm:1.5,max:100*c.sta,sta:100*c.sta,reg:15,dr:26,miss:0,maxMiss:2,xp:0,lv:1,upb:0,turnB:0,turnRec:0,grace:0,streak:0,sb:0,tb:0,skill:1,exh:false,arr:false,ph:0,laps:0,shield:c.id==='gori'?1:0,ai,dashing:false,flash:0,dly:0}}
+function mk(c,ai){return{c,z:0,dir:1,v:2.9*c.spd,dm:1.5,max:100*c.sta,sta:100*c.sta,reg:15,dr:c.id==='gori'?19:26,miss:0,maxMiss:2,xp:0,lv:1,upb:0,turnB:0,turnRec:0,grace:0,streak:0,sb:0,tb:0,skill:1,exh:false,arr:false,ph:0,laps:0,shield:0,ai,dashing:false,flash:0,dly:0}}
 function startGame(){
   MODELS.forEach(o=>SCN.remove(o.g));MODELS.length=0;CT.z=4.8;
   G={phase:'ready',t:0,lap:1,T:TL(1),cd:3.2,cdn:4,p:mk(pick,false),e:mode==='vs'?mk(foe,true):null,grace:0,pend:0,over:false};
   G.p.dir=1;if(G.e)G.e.dir=1;[G.p,G.e].forEach(r=>{if(r){r.m=mkModel(r.c);r.ry=Math.PI;SCN.add(r.m.g);MODELS.push(r.m)}});
-  $('#pEn').style.display=G.e?'inline-flex':'none';
+  G.hk='';
   ['#ovSel','#ovRes','#ovCard'].forEach(s=>$(s).classList.remove('on'));
   document.body.dataset.s='play';hud();
 }
 function need(r){return Math.round(14*Math.pow(1.32,r.lv-1))}
 function pop(txt,x,y,cl=''){const d=document.createElement('div');d.className='pop stk '+cl;d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';$('#pops').appendChild(d);setTimeout(()=>d.remove(),1300)}
 const pips=r=>'ミス '+Array.from({length:r.maxMiss},(_,i)=>'<i class="pip'+(i<r.miss?' x':'')+'"></i>').join('')+(r.shield?' 護符'+r.shield:'');
+function heartSvg(on,fx){return '<svg class="ht '+fx+'" viewBox="0 0 64 64"><path d="M32 58L8 32Q0 16 16 10Q28 6 32 20Q36 6 48 10Q64 16 56 32Z" fill="'+(on?'#fff':'#3b2c63')+'" stroke="#151515" stroke-width="5" stroke-linejoin="round"/>'+(on?'<path d="M16 22Q18 16 25 16" fill="none" stroke="#ffb3c0" stroke-width="5" stroke-linecap="round"/>':'<path d="M31 14L37 28L28 37L34 52" fill="none" stroke="#8a80b8" stroke-width="4" stroke-linecap="round"/>')+'</svg>'}
+function renderHearts(){
+  const p=G.p,e=G.e,k=p.miss+','+(e?e.miss:'');if(G.hk===k)return;const pm=G.pm||{p:0,e:0};
+  const side=(r,prev,cls,rev)=>{let h='';for(let i=0;i<r.maxMiss;i++){const on=rev?i>=r.miss:i<r.maxMiss-r.miss,was=rev?i>=prev:i<r.maxMiss-prev;h+=heartSvg(on,was&&!on?'brk':(!was&&on?'rec':''))}return '<div class="hs '+cls+'">'+h+'</div>'};
+  $('#hearts').innerHTML=side(p,pm.p,'rd',false)+(e?'<b class="vs stk">VS</b>'+side(e,pm.e,'bl',true):'');
+  G.pm={p:p.miss,e:e?e.miss:0};G.hk=k;
+}
 function hud(){
   const p=G.p;$('#lv').textContent='レベル '+p.lv;$('#xpt').textContent=p.xp+' / '+need(p);$('#fill').style.width=Math.min(100,p.xp/need(p)*100)+'%';
-  $('#pLap').textContent=p.laps;$('#pStage').textContent='ステージ '+STG(G.lap)+' ・ '+KMH(G.lap).toFixed(1)+'km/h';$('#pLife').innerHTML=pips(p);if(G.e)$('#pEn').innerHTML=G.e.c.n+' '+pips(G.e);
+  $('#pLap').textContent=p.laps;renderHearts();
 }
 function startLap(){
   G.phase='run';G.t=0;G.T=TL(G.lap);if(G.lap>1&&(G.lap-1)%4===0){pop('スピードアップ！',W/2,H*.32,'g');if(AC){const t=AC.currentTime;[0,.14,.28].forEach(d=>tone(1500,t+d,.08,'square',.1))}}G.grace=G.p.grace;
@@ -382,9 +398,9 @@ function draw(){
   else{CAM.position.set(Math.sin(t*.25)*9,3.4,6);CAM.lookAt(0,1,-8);LN.material.color.setHex(0xffffff);LF.material.color.setHex(0xffffff)}
   GR.render(SCN,CAM);
   cx.clearRect(0,0,W,H);if(!G)return;
-  [G.p,G.e].forEach(r=>{if(!r)return;const[x,y]=px(r),d=CAM.position.distanceTo(new THREE.Vector3(lx(r),2,-r.z)),f=Math.max(12,Math.min(22,170/d*1.6));
-    cx.textAlign='center';cx.font=f+'px "Lilita One","Zen Maru Gothic"';cx.lineWidth=4;cx.strokeStyle='#151515';cx.fillStyle=r.ai?'#ff8a8a':'#7dff70';
-    const lab=(r.ai?'':'あなた ')+r.c.n+(r.arr&&G.phase==='run'?'  OK':'');cx.strokeText(lab,x,y);cx.fillText(lab,x,y)});
+  [G.p].forEach(r=>{const[x,y]=px(r),d=CAM.position.distanceTo(new THREE.Vector3(lx(r),2,-r.z)),f=Math.max(13,Math.min(22,170/d*1.6));
+    cx.textAlign='center';cx.font=f+'px "Lilita One","Zen Maru Gothic"';cx.lineWidth=4;cx.strokeStyle='#151515';cx.fillStyle='#7dff70';
+    const lab='あなた';cx.strokeText(lab,x,y);cx.fillText(lab,x,y)});
   if(G.phase==='run'){const wi=(G.p.arr?0:.18)+WK*.8;
     if(wi>.03){cx.save();cx.lineCap='round';cx.strokeStyle='#fff';
       WS.forEach(q=>{const ph=(t*(1+q.v)+q.o)%1,u0=.42+ph*.7,u1=u0+.05+.2*wi*ph,cxm=W/2,cym=H*.5,rx=W*.55,ry=H*.55;
